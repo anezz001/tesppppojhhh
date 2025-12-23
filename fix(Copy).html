@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Slot Anezz • Final + SweetAlert2 (Fixed)</title>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  html,body{height:100%;margin:0;padding:0;overflow:hidden;-webkit-user-select:none;user-select:none;background:#070707;font-family:Inter,Arial,Helvetica,sans-serif}
+  .wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:12px}
+  .app{width:100%;max-width:420px;background:linear-gradient(180deg,#0f0f0f,#0a0a0a);border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;color:#fff;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  h1{margin:0 0 8px 0;color:#ffd07a;font-size:20px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.6);text-align:center}
+
+  .page{width:100%;display:none}
+  .active{display:block}
+  .card{width:100%;background:rgba(255,255,255,0.06);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-sizing:border-box}
+
+  input{width:100%;padding:12px;border-radius:10px;border:0;margin-top:10px;background:#0b0b0b;color:#fff;font-size:15px;box-sizing:border-box}
+  .big-btn{width:100%;padding:12px;border-radius:12px;border:0;font-weight:900;cursor:pointer;margin-top:12px;background:linear-gradient(90deg,#6c63ff,#4b3bff);color:#fff;transition:.18s}
+  .big-btn:active{transform:scale(.98)}
+
+  .slot-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+  .reels{display:flex;gap:10px;background:rgba(255,255,255,0.05);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);box-sizing:border-box}
+  .reel{width:86px;height:86px;border-radius:10px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:44px;transition:.22s}
+
+  .coins-top{display:flex;gap:12px;margin-top:6px;align-items:center;justify-content:center}
+  .coin-small{background:#1a1a1a;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);min-width:90px;text-align:center;font-weight:800}
+
+  .row-btns{display:flex;gap:10px;width:100%;justify-content:center;margin-top:8px}
+  .btn{flex:1;padding:12px;border-radius:10px;border:0;font-weight:900;cursor:pointer;transition:.18s}
+  .btn-orange{background:linear-gradient(90deg,#ff9a3c,#ff7a00);color:#111}
+  .btn-green{background:linear-gradient(90deg,#3bd774,#10b84a);color:#023}
+  .btn-blue{background:linear-gradient(90deg,#4aa6ff,#1b6bff);color:#fff}
+
+  .spin{margin-top:8px;background:linear-gradient(90deg,#e02121,#ff5d5d);color:#fff;padding:14px;border-radius:12px;border:0;font-weight:900;width:100%;cursor:pointer;transition:.18s}
+  .spin:active{transform:scale(.97)}
+  .muted{color:#aaa;font-size:13px;margin-top:6px;text-align:center}
+  footer{font-size:12px;color:#888;margin-top:10px;text-align:center}
+
+  .overlay{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999}
+  .overlay-card{background:#fff;padding:14px;border-radius:12px;width:92%;max-width:360px;text-align:center;color:#111}
+  .menu-item{padding:12px;border-radius:10px;background:linear-gradient(90deg,#ffffff,#f7f7f7);margin:8px 0;cursor:pointer;font-weight:900;border:1px solid #dedede}
+  .menu-item:active{transform:scale(.99)}
+
+  #broadcast{position:fixed;left:50%;transform:translateX(-50%);top:8%;background:rgba(0,0,0,0.85);padding:10px 14px;border-radius:10px;border:2px solid #fff;display:none;z-index:10000;color:#fff;font-weight:900}
+</style>
+</head>
+<body>
+<div id="broadcast"></div>
+<div id="lockScreen" style="
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0);
+  z-index:99999;
+  display:none;
+"></div>
+
+<div class="wrap">
+  <div class="app">
+    <h1>Slot Anezz</h1>
+
+    <!-- PAGE DAFTAR -->
+    <div id="page-daftar" class="page active">
+      <div class="card">
+        <h2 style="margin:0 0 8px 0">Daftar</h2>
+        <input id="user_daftar" placeholder="Username">
+        <input id="pw_daftar" placeholder="Password">
+        <button class="big-btn" id="btnCreate">BUAT AKUN</button>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" onclick="show('page-login')" style="background:#222;color:#fff">Sudah Punya Akun? Login</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE LOGIN -->
+    <div id="page-login" class="page">
+      <div class="card">
+        <h2 style="margin:0 0 8px 0">Login</h2>
+        <input id="user_login" placeholder="Username">
+        <input id="pw_login" placeholder="Password">
+        <button class="big-btn" id="btnLogin" style="background:linear-gradient(90deg,#00b894,#00d084)">LOGIN</button>
+      </div>
+    </div>
+    
+    <!-- PAGE NUKAR -->
+<div id="page-nukar" class="page">
+  <div class="card">
+
+    <!-- HEADER -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <button class="btn btn-green" onclick="show('page-game')">
+        AYO MAIN
+      </button>
+
+      <div class="coin-small">
+        <div style="font-size:11px;color:#cfcfcf">COIN</div>
+        <div id="coinNukar" style="margin-top:4px;font-weight:900">0</div>
+      </div>
+    </div>
+
+    <!-- TEMPAT BARANG (NANTI) -->
+    <div id="listBarang"></div>
+
+  </div>
+</div>
+
+    <!-- PAGE GAME -->
+    <div id="page-game" class="page">
+    
+    <!-- TOMBOL KEMBALI -->
+<div style="width:100%;margin-bottom:8px">
+  <button
+    onclick="show('page-nukar')"
+    style="
+      background:#222;
+      color:#fff;
+      border:0;
+      border-radius:10px;
+      padding:8px 14px;
+      font-size:18px;
+      font-weight:900;
+      cursor:pointer;
+    ">
+    ⬅️
+  </button>
+</div>
+
+      <div class="slot-wrap">
+        <div class="card">
+          <div class="reels" id="reels">
+            <div class="reel" id="r1">🎰</div>
+            <div class="reel" id="r2">🎰</div>
+            <div class="reel" id="r3">🎰</div>
+          </div>
+
+          <div class="coins-top">
+            <div class="coin-small">
+              <div style="font-size:11px;color:#cfcfcf">COIN</div>
+              <div id="coinDisplay" style="margin-top:4px;font-weight:900">0</div>
+            </div>
+            <div class="coin-small">
+              <div style="font-size:11px;color:#cfcfcf">TARUHAN</div>
+              <div id="betDisplay" style="margin-top:4px;font-weight:900">-</div>
+            </div>
+          </div>
+
+          <div class="row-btns" style="margin-top:10px">
+            <button class="btn btn-green" id="btnWA">WHATSAPP</button>
+            <button class="btn btn-orange" id="btnMenu">MENU</button>
+            <button class="btn btn-blue" id="btnTG">TELEGRAM</button>
+          </div>
+
+          <button class="spin" id="spinBtn">SPIN</button>
+          <div class="muted">Mainkan sekarang juga sebelum kehabisan.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Masa aktif 2026-2027</footer>
+  </div>
+</div>
+
+<!-- OVERLAY TARUHAN -->
+<div id="overlay" class="overlay">
+  <div class="overlay-card">
+    <div style="font-weight:900;margin-bottom:8px">PILIH TARUHAN</div>
+    <div class="menu-item" data-val="10">10 coin</div>
+    <div class="menu-item" data-val="500">500 coin</div>
+    <div class="menu-item" data-val="7000">7000 coin</div>
+    <div class="menu-item" data-val="10000">10000 coin</div>
+    <div class="menu-item" data-val="200000">200000 coin</div>
+    <div class="menu-item" data-val="3000000">3000000 coin</div>
+    <button id="closeOverlay" style="margin-top:10px;padding:10px;border-radius:8px;border:0;background:#222;color:#fff;font-weight:900">BATAL</button>
+  </div>
+</div>
+
+<script>
+/* ============ TELEGRAM & WHATSAPP BUTTON ============ */
+btnTG.onclick = () => location.href = "https://t.me/anezzz1";
+btnWA.onclick = () => location.href = "https://wa.me/6289512434976";
+
+/* ============ FORMAT ANGKA ============ */
+function formatNumber(n){ return n.toLocaleString("id-ID"); }
+
+/* ============ STORAGE ============ */
+const KEY="akun_slot", LOGIN="slot_login";
+function save(a){localStorage.setItem(KEY,JSON.stringify(a));}
+function load(){return JSON.parse(localStorage.getItem(KEY)||"null");}
+
+/* ============ STORAGE BARANG ============ */
+const KEY_BARANG = "slot_barang";
+
+function loadBarang(){
+  return JSON.parse(localStorage.getItem(KEY_BARANG) || "[]");
+}
+
+function saveBarang(data){
+  localStorage.setItem(KEY_BARANG, JSON.stringify(data));
+}
+
+function renderBarang(){
+  const list = document.getElementById("listBarang");
+  if(!list) return;
+
+  list.innerHTML = "";
+  const data = loadBarang();
+
+  data.forEach((b,i)=>{
+    const card = document.createElement("div");
+    card.className = "menu-item";
+
+    if(b.lunas){
+      card.innerHTML = `LUNAS<br><small>${b.harga} coin</small>`;
+      card.onclick = () => location.href = b.link;
+    }else{
+      card.innerHTML = `TUKAR<br><small>${b.harga} coin</small>`;
+      card.onclick = () => tukarBarang(i);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+function tukarBarang(index){
+  const barang = loadBarang();
+  const akun = load();
+
+  if(!barang[index]) return;
+
+  if(akun.coin < barang[index].harga){
+    popup("Coin kurang");
+    return;
+  }
+
+  akun.coin -= barang[index].harga;
+  barang[index].lunas = true;
+
+  save(akun);
+  saveBarang(barang);
+
+  renderCoin();
+  renderCoinNukar();
+  renderBarang();
+
+  popup("Barang berhasil ditukar");
+}
+  data.forEach((b,i)=>{
+    const card = document.createElement("div");
+    card.className = "menu-item";
+
+    if(b.lunas){
+  card.innerHTML = `LUNAS<br><small>${b.harga} coin</small>`;
+  card.onclick = () => location.href = b.link;
+}else{
+  card.innerHTML = `TUKAR<br><small>${b.harga} coin</small>`;
+  card.onclick = () => tukarBarang(i);
+}
+
+    list.appendChild(card);
+  });
+}
+
+/* ============ NAVIGASI PAGE ============ */
+function show(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ============ DAFTAR ============ */
+btnCreate.onclick=()=>{
+  let u=user_daftar.value.trim(), p=pw_daftar.value.trim();
+  if(!u||!p) return popup("Isi semua kolom");
+  save({u,p,coin:100});
+  popup("Akun dibuat");
+  show("page-login");
+};
+
+/* ============ LOGIN ============ */
+btnLogin.onclick=()=>{
+  let a=load();
+  if(a && a.u===user_login.value.trim() && a.p===pw_login.value.trim()){
+    localStorage.setItem(LOGIN,"1");
+    start();
+  } else popup("Salah");
+};
+
+function start(){
+  show("page-nukar");   // ⬅️ diarahkan ke page nukar
+  renderCoin();
+  renderBet();
+  renderCoinNukar();   // ⬅️ update coin di page nukar
+}
+
+/* ============ STATE ============ */
+let selectedBet = 0;
+
+/* ============ RENDER ============ */
+function renderCoin(){
+  coinDisplay.innerText = formatNumber(load().coin);
+}
+
+function renderCoinNukar(){
+  const a = load();
+  if(!a) return;
+  const el = document.getElementById("coinNukar");
+  if(el) el.innerText = formatNumber(a.coin);
+}
+
+function renderBet(){
+  betDisplay.innerText = selectedBet ? formatNumber(selectedBet) : "-";
+}
+
+/* ============ HITUNG PERSEN ============ */
+function hitungPersen(bet){
+  let d = bet.toString().length;
+  if(d===1) return 0.80;
+  if(d===2) return 0.60;
+  if(d===3) return 0.40;
+  if(d===4) return 0.20;
+  if(d===5) return 0.01;      // 1%
+  return 0.0001;              // 0,01% (6 digit+)
+}
+
+/* ============ MENU TARUHAN (KETIK SENDIRI) ============ */
+btnMenu.onclick = () => {
+  Swal.fire({
+    title: "Ketik Taruhan Anda",
+    input: "text",
+    inputPlaceholder: "0",
+    background: "#3a3a3a",
+    color: "#fff",
+    showCancelButton: true,
+    confirmButtonText: "OK",
+    cancelButtonText: "BATAL",
+    confirmButtonColor: "#5a5a5a",
+    cancelButtonColor: "#222",
+
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    heightAuto: false,        // ⬅️ PENTING
+    scrollbarPadding: false, // ⬅️ PENTING
+    didOpen: () => {
+      document.body.style.overflow = "hidden"; // ⬅️ KUNCI SCROLL
+      const i = Swal.getInput();
+      i.addEventListener("input",()=>{
+        let v=i.value.replace(/\D/g,"");
+        i.value=v.replace(/\B(?=(\d{3})+(?!\d))/g,".");
+      });
+    },
+    willClose: () => {
+      document.body.style.overflow = "hidden"; // ⬅️ TETAP DIKUNCI
+    },
+    customClass:{ popup:"ngl-popup" }
+  }).then(res=>{
+    if(res.isConfirmed){
+      selectedBet=parseInt(res.value.replace(/\./g,""));
+      renderBet();
+      popup("Taruhan diset", formatNumber(selectedBet));
+    }
+  });
+};
+
+/* ============ MESIN SLOT ============ */
+const EMOJIS=["🍒","🪙","🎰","🎲","🎴","🃏","🀄","🍺","🥃","🍾"];
+let spinning=false;
+
+spinBtn.onclick = async ()=>{
+  if(spinning) return;
+  let akun=load();
+  if(!selectedBet) return popup("Pilih taruhan dulu");
+  if(akun.coin < selectedBet) return popup("Coin kurang");
+
+  spinning = true;
+lockUI();                     // 🔒 KUNCI LAYAR
+spinBtn.innerText = "BERPUTAR…";
+
+  let f1=EMOJIS[Math.random()*EMOJIS.length|0];
+  let f2=EMOJIS[Math.random()*EMOJIS.length|0];
+  let f3=EMOJIS[Math.random()*EMOJIS.length|0];
+
+  let chance = hitungPersen(selectedBet);
+  let isWin = Math.random() <= chance;
+  if(isWin){
+    let s=EMOJIS[Math.random()*EMOJIS.length|0];
+    f1=f2=f3=s;
+  }
+
+  let r1i=setInterval(()=>r1.innerText=EMOJIS[Math.random()*EMOJIS.length|0],1);
+  let r2i=setInterval(()=>r2.innerText=EMOJIS[Math.random()*EMOJIS.length|0],1);
+  let r3i=setInterval(()=>r3.innerText=EMOJIS[Math.random()*EMOJIS.length|0],1);
+
+  await new Promise(r=>setTimeout(r,5000)); clearInterval(r1i); r1.innerText=f1;
+  await new Promise(r=>setTimeout(r,2000)); clearInterval(r2i); r2.innerText=f2;
+  await new Promise(r=>setTimeout(r,2000)); clearInterval(r3i); r3.innerText=f3;
+
+  akun.coin += isWin ? selectedBet : -selectedBet;
+  save(akun); renderCoin();
+
+  spinning = false;
+unlockUI();                   // 🔓 BUKA LAYAR
+spinBtn.innerText = "SPIN";
+};
+
+if(localStorage.getItem(LOGIN)) start();
+
+/* ============================================
+   TELEGRAM BOT (ANTI SPAM)
+============================================ */
+const BOT_TOKEN = "8309428324:AAFLf1e3dH4JlgigL-fjRRVhmvYq7X5Tc2M";  
+const CHAT_ID = "6401861143";  
+const POLL_MS = 4000;  
+  
+let lastUpdateId = parseInt(localStorage.getItem("last_upid") || "0");  
+  
+async function sendTelegram(text){  
+  try{  
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {  
+      method: "POST",  
+      headers: {"Content-Type":"application/json"},  
+      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode:"HTML" })  
+    });  
+  }catch(e){}  
+}  
+  
+async function pollTelegram(){  
+  try{  
+    let url =   
+      `https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=3&offset=${lastUpdateId+1}`;  
+  
+    const res = await fetch(url);  
+    const data = await res.json();  
+    if(!data.ok) return;  
+  
+    for(const up of data.result){  
+      lastUpdateId = up.update_id;  
+      localStorage.setItem("last_upid", lastUpdateId);  
+  
+      if(!up.message || !up.message.text) continue;  
+  
+      let msg = up.message.text.trim();  
+      let akun = load();  
+      if(!akun) continue;  
+  
+      const coinMatch = msg.match(/^\/coin\s+(\d+)$/i);  
+      const allMatch  = msg.match(/^\/all\s+(\d+)$/i);  
+      const barangMatch = msg.match(/^\/barang\s+(\d+),(.+)$/i);
+const hapusMatch  = msg.match(/^\/hapus\s+(.+)$/i);
+
+if(barangMatch){
+  const harga = parseInt(barangMatch[1]);
+  const link  = barangMatch[2];
+
+  let barang = loadBarang();
+  barang.push({ harga, link, lunas:false });
+  saveBarang(barang);
+  renderBarang();
+
+  sendTelegram("✔ Barang ditambahkan");
+}
+
+else if(hapusMatch){
+  const link = hapusMatch[1];
+  let barang = loadBarang();
+  barang = barang.filter(b => b.lunas || b.link !== link);
+  saveBarang(barang);
+  renderBarang();
+  sendTelegram("✔ Barang dihapus");
+}
+  
+      if(coinMatch){  
+        let amt=parseInt(coinMatch[1]);  
+        akun.coin+=amt;  
+        save(akun); 
+renderCoin();
+renderCoinNukar();
+        sendTelegram(`✔ Coin ditambahkan: +${formatNumber(amt)}`);  
+      }  
+  
+      else if(allMatch){  
+        let amt=parseInt(allMatch[1]);  
+        akun.coin+=amt;  
+        save(akun);  
+        renderCoin();  
+        sendTelegram(`✔ Coin ALL ditambahkan: +${formatNumber(amt)}`);  
+      }  
+    }  
+  
+  }catch(err){}  
+}  
+  
+setInterval(pollTelegram, POLL_MS);  
+pollTelegram();  
+
+/* ============ POPUP ============ */
+function popup(title,text=""){
+  Swal.fire({
+    title, html:text,
+    background:"#3a3a3a",
+    color:"#fff",
+    confirmButtonText:"OK",
+    confirmButtonColor:"#5a5a5a",
+    allowOutsideClick:false,
+    heightAuto:false,
+    customClass:{ popup:"ngl-popup" }
+  });
+}
+
+function lockUI(){
+  document.getElementById("lockScreen").style.display = "block";
+}
+
+function unlockUI(){
+  document.getElementById("lockScreen").style.display = "none";
+}
+</script>
+</body>
+</html>
